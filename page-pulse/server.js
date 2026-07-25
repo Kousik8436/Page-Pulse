@@ -98,8 +98,17 @@ app.post("/api/analyze", async (req, res) => {
     const wasRedirected = finalUrl !== url;
 
     if (!contentType.includes("text/html")) {
+      const ct = contentType.toLowerCase();
+      let friendlyType = "a non-HTML file";
+      if (ct.includes("pdf"))        friendlyType = "a PDF document";
+      else if (ct.includes("image")) friendlyType = "an image file";
+      else if (ct.includes("json"))  friendlyType = "a JSON data file";
+      else if (ct.includes("xml"))   friendlyType = "an XML file";
+      else if (ct.includes("video")) friendlyType = "a video file";
+      else if (ct.includes("audio")) friendlyType = "an audio file";
+
       return res.status(422).json({
-        error: `That URL returned "${contentType || "an unknown content type"}", not an HTML page. Page Pulse can only audit HTML pages.`,
+        error: `This URL points to ${friendlyType}, not an HTML webpage. Page Pulse can only audit HTML pages.`,
         httpStatus: response.status,
         httpStatusText: describeStatus(response.status),
         responseTimeMs,
