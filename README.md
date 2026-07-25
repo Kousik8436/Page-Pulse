@@ -7,6 +7,25 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
 ---
+## 🌐 Live Demo
+
+🚀 **Live Website:** https://page-pulse-two-eta.vercel.app/
+
+---
+
+## 📖 About
+
+**Page Pulse** is a modern website auditing tool built with **Node.js**, **Express**, **Cheerio**, and **Vanilla JavaScript**.
+
+It analyzes any HTML webpage and generates a comprehensive report covering:
+
+- SEO
+- Accessibility
+- Performance
+- Content quality
+
+The goal is to provide developers and website owners with an instant overview of their website's health through a clean and intuitive interface.
+--- 
 
 ## ✨ Features
 
