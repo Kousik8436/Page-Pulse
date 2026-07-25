@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Page Pulse — Website Health Checker</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Animated background blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-wrapper">
+
+    <!-- ── HERO HEADER ── -->
+    <header class="hero">
+      <div class="hero-badge">
+        <span class="pulse-dot"></span>
+        Website Auditor
+      </div>
+      <h1 class="hero-title">
+        <span class="logo-icon">
+          <img src="favicon.svg" alt="" />
+        </span>
+        Page<span class="gradient-text">Pulse</span>
+      </h1>
+      <p class="hero-sub">Instant health check for any website. Paste a URL and get a full SEO &amp; performance audit in seconds.</p>
+
+      <!-- ── SEARCH FORM ── -->
+      <form id="analyze-form" class="search-form">
+        <div class="search-box">
+          <span class="search-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </span>
+          <input
+            id="url-input"
+            type="text"
+            placeholder="https://example.com"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="submit" id="analyze-btn">
+            <span id="btn-spinner" class="spinner hidden"></span>
+            <span id="btn-label">Analyze</span>
+            <svg id="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div id="status-line" class="status-line" aria-live="polite"></div>
+    </header>
+
+    <!-- ── REPORT SECTION ── -->
+    <section id="report" class="report hidden">
+
+      <!-- Score + Meta Row -->
+      <div class="top-row">
+
+        <!-- Health Score Ring -->
+        <div class="score-card glass-card">
+          <div class="score-ring-wrap">
+            <!-- r=54, cx=cy=64, viewBox=128x128, stroke-width=12 → circumference=339.29 -->
+            <svg class="score-ring" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+              <circle class="ring-bg" cx="64" cy="64" r="54"/>
+              <circle id="ring-fill" class="ring-fill" cx="64" cy="64" r="54"/>
+            </svg>
+            <div class="score-center">
+              <span id="score-number" class="score-number">—</span>
+              <span class="score-label">Health Score</span>
+            </div>
+          </div>
+          <div id="score-badge" class="score-badge">—</div>
+        </div>
+
+        <!-- Site Meta Info -->
+        <div class="meta-card glass-card">
+          <div class="meta-item">
+            <span class="meta-icon">🔗</span>
+            <div>
+              <div class="meta-key">Analyzed URL</div>
+              <div class="meta-val-row">
+                <div class="meta-val" id="f-url">—</div>
+                <button type="button" class="mini-copy-btn" id="copy-original-url" title="Copy analyzed URL" aria-label="Copy analyzed URL">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="meta-item" id="final-url-row" style="display:none">
+            <span class="meta-icon">↪️</span>
+            <div>
+              <div class="meta-key">Redirected To</div>
+              <div class="meta-val-row">
+                <div class="meta-val" id="f-final-url">—</div>
+                <button type="button" class="mini-copy-btn" id="copy-final-url" title="Copy redirected URL" aria-label="Copy redirected URL">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">🕐</span>
+            <div>
+              <div class="meta-key">Analyzed At</div>
+              <div class="meta-val" id="f-analyzed-at">—</div>
+            </div>
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">📋</span>
+            <div>
+              <div class="meta-key">Page Title</div>
+              <div class="meta-val" id="f-title">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STAT CARDS ── -->
+      <div class="stats-grid">
+        <div class="stat-card glass-card" id="card-status">
+          <div class="stat-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">HTTP Status</div>
+            <div class="stat-value" id="f-status">—</div>
+          </div>
+        </div>
+
+        <div class="stat-card glass-card" id="card-time">
+          <div class="stat-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Response Time</div>
+            <div class="stat-value" id="f-time">—</div>
+            <div class="stat-note" id="f-time-label">Waiting</div>
+          </div>
+        </div>
+
+        <div class="stat-card glass-card" id="card-h1">
+          <div class="stat-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">H1 Tags</div>
+            <div class="stat-value" id="f-h1">—</div>
+          </div>
+        </div>
+
+        <div class="stat-card glass-card" id="card-alt">
+          <div class="stat-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Images Missing Alt</div>
+            <div class="stat-value" id="f-alt">—</div>
+          </div>
+        </div>
+
+        <div class="stat-card glass-card" id="card-words">
+          <div class="stat-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Word Count</div>
+            <div class="stat-value" id="f-words">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score + Accessibility Detail Row -->
+      <div class="detail-grid">
+        <div class="glass-card score-breakdown-card">
+          <div class="audit-header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-7"/></svg>
+            Score Breakdown
+          </div>
+          <div id="score-breakdown-list" class="score-breakdown-list"></div>
+        </div>
+
+        <div class="glass-card accessibility-card">
+          <div class="audit-header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M10 22l2-8 2 8"/><path d="M8 10h8"/><path d="M12 6v8"/></svg>
+            Accessibility Checks
+          </div>
+          <div id="accessibility-list" class="accessibility-list"></div>
+        </div>
+      </div>
+
+      <!-- ── AUDIT CHECKLIST ── -->
+      <div class="glass-card audit-card">
+        <div class="audit-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Audit Checklist
+        </div>
+        <ul id="summary-list" class="audit-list"></ul>
+      </div>
+
+      <!-- ── META DESCRIPTION ── -->
+      <div class="glass-card meta-desc-card">
+        <div class="audit-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Meta Description
+          <span id="meta-copy-btn" class="meta-copy-btn" title="Copy">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </span>
+        </div>
+
+        <!-- SEO length bar -->
+        <div class="meta-length-row">
+          <span class="meta-length-label">SEO Length</span>
+          <span id="meta-char-count" class="meta-char-count">0 chars</span>
+        </div>
+        <div class="meta-length-bar-bg">
+          <div id="meta-length-bar" class="meta-length-bar"></div>
+          <div class="meta-length-ideal-zone"></div>
+        </div>
+        <div class="meta-length-hints">
+          <span>0</span><span class="ideal-label">Ideal: 120–160</span><span>200+</span>
+        </div>
+
+        <!-- The actual text -->
+        <p id="f-meta" class="meta-desc-text">—</p>
+
+        <!-- Google SERP preview -->
+        <div class="serp-preview">
+          <div class="serp-label">Google Search Preview</div>
+          <div class="serp-box">
+            <div class="serp-site" id="serp-site">example.com</div>
+            <div class="serp-title" id="serp-title">Page Title</div>
+            <div class="serp-desc" id="serp-desc">Meta description will appear here...</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Demo URLs -->
+    <div class="glass-card demo-card">
+      <div class="audit-header">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Demo URLs
+      </div>
+      <div id="demo-url-grid" class="demo-url-grid"></div>
+    </div>
+
+    <!-- ── FEATURES STRIP (shown before analysis) ── -->
+    <div id="features-strip" class="features-strip">
+      <div class="feature-item">
+        <span class="feature-icon">⚡</span>
+        <span>Response Time</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🔍</span>
+        <span>SEO Audit</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">♿</span>
+        <span>Accessibility</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📊</span>
+        <span>Health Score</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🖼️</span>
+        <span>Image Audit</span>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>Built with ❤️ for Digital Heroes Training Task</span>
+      <span class="footer-dot">·</span>
+      <span>PagePulse v1.0</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
